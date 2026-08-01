@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
 import { Inter } from "next/font/google";
+import { AppSettingsProvider } from "@/components/providers/AppSettingsProvider";
 import "./globals.css";
 
 const inter = Inter({
@@ -114,9 +115,11 @@ export default function RootLayout({
     >
       <html lang="en" className="dark" suppressHydrationWarning>
         <body
-          className={`${inter.variable} font-sans antialiased min-h-screen bg-background text-foreground`}
+          className={`${inter.variable} font-sans antialiased min-h-screen bg-background text-foreground transition-colors duration-300`}
         >
-          {children}
+          <AppSettingsProvider>
+            {children}
+          </AppSettingsProvider>
         </body>
       </html>
     </ClerkProvider>

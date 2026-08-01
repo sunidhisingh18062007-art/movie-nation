@@ -308,3 +308,40 @@ body {
     display: none !important;
   }
 }
+
+/* ============================================
+   Light Mode Overrides
+   ============================================ */
+
+html.light, body.light {
+  --color-background: #f8fafc;
+  --color-foreground: #0f172a;
+  --color-muted: #e2e8f0;
+  --color-muted-foreground: #475569;
+  --color-card: rgba(255, 255, 255, 0.85);
+  --color-border: rgba(0, 0, 0, 0.1);
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html.light .glass {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+html.light .glass-card {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+html.light .glass-card:hover {
+  background: #ffffff;
+  border-color: rgba(168, 85, 247, 0.4);
+  box-shadow: 0 10px 30px rgba(168, 85, 247, 0.15);
+}
+
+html.light option {
+  background-color: #ffffff;
+  color: #0f172a;
+}

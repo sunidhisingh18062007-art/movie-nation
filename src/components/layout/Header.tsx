@@ -7,9 +7,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   Sparkles, Menu, X, Moon, Sun, User, LogOut, 
   LayoutDashboard, BookOpen, Heart, Settings,
-  CreditCard, Search
+  CreditCard, Search, Globe
 } from "lucide-react";
 import { useUser, useClerk } from "@clerk/nextjs";
+import { useAppSettings, LANGUAGES, Language } from "@/components/providers/AppSettingsProvider";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -30,9 +31,13 @@ const userMenuItems = [
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const pathname = usePathname();
   const { user } = useUser();
   const { signOut } = useClerk();
+  const { theme, toggleTheme, language, setLanguage } = useAppSettings();
+
+  const currentLang = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 glass border-b border-white/5">
@@ -70,7 +75,7 @@ export function Header() {
           </nav>
 
           {/* Right Side */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 md:gap-3">
             {/* Search button */}
             <button
               className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
@@ -81,6 +86,66 @@ export function Header() {
               }}
             >
               <Search className="w-5 h-5" />
+            </button>
+
+            {/* Language Selector Dropdown */}
+            <div className="relative">
+              <button
+                onClick={() => setLangMenuOpen(!langMenuOpen)}
+                className="flex items-center gap-1.5 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors text-xs font-semibold uppercase"
+                aria-label="Select language"
+                title="Select language"
+              >
+                <Globe className="w-4 h-4 text-purple-400" />
+                <span className="hidden sm:inline">{currentLang.flag}</span>
+                <span>{currentLang.code}</span>
+              </button>
+              <AnimatePresence>
+                {langMenuOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setLangMenuOpen(false)} />
+                    <motion.div
+                      initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                      className="absolute right-0 mt-2 w-36 glass rounded-xl overflow-hidden z-50 border border-white/10 shadow-xl"
+                    >
+                      <div className="p-1">
+                        {LANGUAGES.map((lang) => (
+                          <button
+                            key={lang.code}
+                            onClick={() => {
+                              setLanguage(lang.code as Language);
+                              setLangMenuOpen(false);
+                            }}
+                            className={`w-full flex items-center justify-between px-3 py-2 text-xs rounded-lg transition-colors ${
+                              language === lang.code
+                                ? "bg-purple-500/20 text-purple-300 font-semibold"
+                                : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                            }`}
+                          >
+                            <span>{lang.flag} {lang.name}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Theme Toggle Button */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            >
+              {theme === "dark" ? (
+                <Sun className="w-5 h-5 text-amber-400" />
+              ) : (
+                <Moon className="w-5 h-5 text-indigo-400" />
+              )}
             </button>
 
             {!user && (

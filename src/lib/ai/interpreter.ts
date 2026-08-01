@@ -7,6 +7,7 @@ import type {
 } from "@/types/tarot";
 import openai from "./openai";
 import { buildReadingPrompt, buildYesNoPrompt } from "./prompts";
+import { calculateYesNoVerdict } from "@/lib/tarot/utils";
 
 // ============================================
 // Main Interpretation Function
@@ -106,7 +107,7 @@ function validateAndNormalize(
       : ["New opportunities may emerge as you align with the cards' guidance."],
     confidenceScore: typeof parsed.confidenceScore === "number"
       ? Math.max(0, Math.min(1, parsed.confidenceScore))
-      : 0.75,
+      : 0.82,
     moodAnalysis: VALID_MOODS.includes(parsed.moodAnalysis)
       ? parsed.moodAnalysis
       : determineMood(drawnCards),
@@ -157,6 +158,11 @@ function generateFallbackInterpretation(
   readingType: ReadingType,
   question?: string
 ): AIInterpretation {
+  const isYesNo = readingType === "yes-no";
+  const yesNoVerdict = isYesNo && drawnCards[0]
+    ? calculateYesNoVerdict(drawnCards[0].card, drawnCards[0].isReversed, question)
+    : null;
+
   const detailedAnalysis: CardAnalysis[] = drawnCards.map((dc) => {
     const { card, position, isReversed } = dc;
     const meaning = isReversed ? card.reversedMeaning : card.uprightMeaning;
@@ -174,6 +180,21 @@ function generateFallbackInterpretation(
     };
   });
 
+  // Dynamic confidence score calculation
+  let computedConfidence = 0.82;
+  if (yesNoVerdict) {
+    computedConfidence = yesNoVerdict.confidenceScore;
+  } else if (drawnCards.length > 0) {
+    const uprightCount = drawnCards.filter((c) => !c.isReversed).length;
+    const uprightRatio = uprightCount / drawnCards.length;
+    const majorArcanaCount = drawnCards.filter((c) => c.card.arcana === "major").length;
+    const baseScore = 0.70 + uprightRatio * 0.18 + (majorArcanaCount / drawnCards.length) * 0.08;
+    // Add small card-hash dynamic offset (0-6%)
+    const cardSeed = drawnCards.reduce((acc, c) => acc + c.card.name.length + (c.isReversed ? 3 : 7), 0);
+    const offset = (cardSeed % 7) / 100;
+    computedConfidence = Math.min(0.96, Math.max(0.65, Math.round((baseScore + offset) * 100) / 100));
+  }
+
   // Generate contextual summary
   const mainThemes = drawnCards
     .flatMap((dc) => dc.card.keywords.slice(0, 2))
@@ -186,7 +207,12 @@ function generateFallbackInterpretation(
       ? "Your reading carries significant reversed energy, suggesting a time of introspection and internal work."
       : "The predominantly upright energy in your reading points to active, outward-flowing forces at work in your life.";
 
-  const summary = `${question ? `In response to your question about "${question}," the` : "The"} cards reveal a reading woven with themes of ${mainThemes.join(", ")}. ${energyBalance} The ${drawnCards[0].card.name} ${drawnCards[0].isReversed ? "(reversed)" : ""} sets the tone for this reading, ${drawnCards[0].isReversed ? "asking you to look inward before taking action" : "inviting you to step forward with confidence"}. ${drawnCards.length > 1 ? `Together with the ${drawnCards[drawnCards.length - 1].card.name}, the cards paint a picture of a journey that, while not without its challenges, holds genuine promise for growth and understanding.` : "Trust in the message this card brings and allow it to illuminate your path."}`;
+  let summary = "";
+  if (isYesNo && yesNoVerdict) {
+    summary = `Verdict: ${yesNoVerdict.verdict} (${yesNoVerdict.yesPercentage}% likelihood). ${question ? `In response to "${question}", ` : ""}${yesNoVerdict.summaryText} ${drawnCards[0].isReversed ? "As this card is reversed, caution or internal reflection is advised before proceeding." : "The upright position strongly favors forward momentum."}`;
+  } else {
+    summary = `${question ? `In response to your question about "${question}," the` : "The"} cards reveal a reading woven with themes of ${mainThemes.join(", ")}. ${energyBalance} The ${drawnCards[0].card.name} ${drawnCards[0].isReversed ? "(reversed)" : ""} sets the tone for this reading, ${drawnCards[0].isReversed ? "asking you to look inward before taking action" : "inviting you to step forward with confidence"}. ${drawnCards.length > 1 ? `Together with the ${drawnCards[drawnCards.length - 1].card.name}, the cards paint a picture of a journey that, while not without its challenges, holds genuine promise for growth and understanding.` : "Trust in the message this card brings and allow it to illuminate your path."}`;
+  }
 
   // Generate action steps based on card elements
   const elements = drawnCards.map((dc) => dc.card.element);
@@ -238,7 +264,7 @@ function generateFallbackInterpretation(
       "A period of transformation is on the horizon — remain open to unexpected changes that serve your highest good.",
       "New connections or opportunities may emerge that align with the themes revealed in this reading.",
     ],
-    confidenceScore: 0.72,
+    confidenceScore: computedConfidence,
     moodAnalysis: determineMood(drawnCards),
     spiritualAdvice:
       "The cards serve as mirrors, reflecting the energies already within and around you. Trust your intuition — it is the bridge between the wisdom of the cards and the wisdom of your soul. Take what resonates, release what doesn't, and know that you hold the power to shape your own destiny.",

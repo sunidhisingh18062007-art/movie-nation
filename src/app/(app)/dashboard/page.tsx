@@ -13,8 +13,10 @@ import { getMoonPhase } from "@/lib/utils";
 export default function DashboardPage() {
   const { user } = useUser();
   const [stats, setStats] = useState({ totalReadings: 0, dailyStreak: 0, favoriteCount: 0, journalCount: 0 });
-  const daily = getDailyCard(tarotDeck);
+  const daily = getDailyCard(tarotDeck, undefined, user?.id);
   const moonPhase = getMoonPhase();
+  const luckyNumber = getLuckyNumber(undefined, user?.id);
+  const luckyColor = getLuckyColor(undefined, user?.id);
 
   useEffect(() => {
     fetch("/api/users/stats").then(r => r.json()).then(d => { if (d.data) setStats(d.data); }).catch(() => {});
@@ -69,8 +71,8 @@ export default function DashboardPage() {
               <p className="text-xs text-muted-foreground mt-2">{daily.card.keywords.slice(0, 4).join(" • ")}</p>
             </div>
             <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/5 text-center">
-              <div><p className="text-lg font-bold text-purple-300">{getLuckyNumber()}</p><p className="text-[10px] text-muted-foreground">Lucky #</p></div>
-              <div><p className="text-lg">🎨</p><p className="text-[10px] text-muted-foreground">{getLuckyColor()}</p></div>
+              <div><p className="text-lg font-bold text-purple-300">{luckyNumber}</p><p className="text-[10px] text-muted-foreground">Lucky #</p></div>
+              <div><p className="text-lg">🎨</p><p className="text-[10px] text-muted-foreground">{luckyColor}</p></div>
               <div><p className="text-lg">{moonPhase.emoji}</p><p className="text-[10px] text-muted-foreground">{moonPhase.phase}</p></div>
             </div>
             <Link href="/daily" className="block mt-4 text-center text-sm text-purple-400 hover:text-purple-300 transition-colors">

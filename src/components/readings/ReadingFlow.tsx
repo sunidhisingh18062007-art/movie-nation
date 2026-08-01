@@ -8,6 +8,7 @@ import { CardSpread } from "@/components/cards/CardSpread";
 import { InterpretationView } from "./InterpretationView";
 import { ReadingActions } from "./ReadingActions";
 import { tarotDeck } from "@/lib/tarot/deck";
+import { calculateYesNoVerdict } from "@/lib/tarot/utils";
 import type { SpreadConfig, DrawnCard, AIInterpretation, TarotCard } from "@/types/tarot";
 
 interface ReadingFlowProps {
@@ -80,18 +81,18 @@ export function ReadingFlow({ spread }: ReadingFlowProps) {
           if (interpData) {
             setInterpretation(interpData);
           } else {
-            setInterpretation(getFallbackInterpretation(drawnCards));
+            setInterpretation(getFallbackInterpretation(drawnCards, spread.id, question));
           }
           setReadingId(json.data.id);
         } else {
-          setInterpretation(getFallbackInterpretation(drawnCards));
+          setInterpretation(getFallbackInterpretation(drawnCards, spread.id, question));
         }
       } else {
         // Fallback interpretation
-        setInterpretation(getFallbackInterpretation(drawnCards));
+        setInterpretation(getFallbackInterpretation(drawnCards, spread.id, question));
       }
     } catch {
-      setInterpretation(getFallbackInterpretation(drawnCards));
+      setInterpretation(getFallbackInterpretation(drawnCards, spread.id, question));
     }
     setPhase("result");
   };
@@ -190,7 +191,7 @@ export function ReadingFlow({ spread }: ReadingFlowProps) {
             <div className="mb-8">
               <CardSpread cards={drawnCards} revealedIndices={drawnCards.map((_, i) => i)} onCardClick={() => {}} />
             </div>
-            <InterpretationView interpretation={interpretation} cards={drawnCards} />
+            <InterpretationView interpretation={interpretation} cards={drawnCards} spreadId={spread.id} question={question} />
             <ReadingActions readingId={readingId} />
           </motion.div>
         )}
@@ -199,9 +200,34 @@ export function ReadingFlow({ spread }: ReadingFlowProps) {
   );
 }
 
-function getFallbackInterpretation(cards: DrawnCard[]): AIInterpretation {
+function getFallbackInterpretation(
+  cards: DrawnCard[],
+  spreadId?: string,
+  question?: string
+): AIInterpretation {
+  const isYesNo = spreadId === "yes-no";
+  const yesNoVerdict = isYesNo && cards[0]
+    ? calculateYesNoVerdict(cards[0].card, cards[0].isReversed, question)
+    : null;
+
+  let computedConfidence = 0.82;
+  if (yesNoVerdict) {
+    computedConfidence = yesNoVerdict.confidenceScore;
+  } else if (cards.length > 0) {
+    const uprightCount = cards.filter((c) => !c.isReversed).length;
+    const uprightRatio = uprightCount / cards.length;
+    const baseScore = 0.72 + uprightRatio * 0.16;
+    const cardSeed = cards.reduce((acc, c) => acc + c.card.name.length, 0);
+    computedConfidence = Math.min(0.96, Math.max(0.68, Math.round((baseScore + ((cardSeed % 9) / 100)) * 100) / 100));
+  }
+
+  let summary = `The cards reveal a powerful message through this ${cards.length}-card spread. ${cards.map((c) => c.card.name).join(", ")} come together to offer guidance on your path forward. The energy present suggests a time of transition and growth.`;
+  if (isYesNo && yesNoVerdict) {
+    summary = `Verdict: ${yesNoVerdict.verdict} (${yesNoVerdict.yesPercentage}% likelihood). ${question ? `Regarding "${question}", ` : ""}${yesNoVerdict.summaryText}`;
+  }
+
   return {
-    summary: `The cards reveal a powerful message through this ${cards.length}-card spread. ${cards.map((c) => c.card.name).join(", ")} come together to offer guidance on your path forward. The energy present suggests a time of transition and growth.`,
+    summary,
     detailedAnalysis: cards.map((dc) => ({
       cardName: dc.card.name,
       position: dc.position.name,
@@ -217,7 +243,7 @@ function getFallbackInterpretation(cards: DrawnCard[]): AIInterpretation {
     warnings: cards.some((c) => c.isReversed) ? ["Some reversed cards suggest areas where energy may be blocked or misdirected. Pay attention to these themes."] : [],
     positiveInsights: ["The universe is guiding you toward growth and self-discovery", "Trust your intuition as you navigate the path ahead"],
     futurePossibilities: ["New opportunities aligned with your highest good are approaching", "Embrace change as a catalyst for personal evolution"],
-    confidenceScore: 0.78,
+    confidenceScore: computedConfidence,
     moodAnalysis: "reflective",
     spiritualAdvice: "Take time to sit in stillness and listen to your inner wisdom. The cards have illuminated your path — now trust yourself to walk it with courage and grace.",
     personalizedAdvice: "Consider how the themes of these cards relate to your current life circumstances. The patterns they reveal can offer guidance for the decisions ahead.",

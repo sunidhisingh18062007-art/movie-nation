@@ -13,9 +13,10 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-function dateSeed(date?: Date): number {
+function dateSeed(date?: Date, userId?: string): number {
   const d = date || new Date();
-  const dateStr = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  const userPrefix = userId ? `${userId}-` : "";
+  const dateStr = `${userPrefix}${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
   let hash = 0;
   for (let i = 0; i < dateStr.length; i++) {
     const char = dateStr.charCodeAt(i);
@@ -76,18 +77,21 @@ export function getRandomReversed(): boolean {
 }
 
 // ============================================
-// Daily Card (Deterministic by Date)
+// Daily Card (Deterministic by Date & User)
 // ============================================
 
 /**
- * Returns a deterministic daily card seeded by today's date.
- * The same card is returned for the same day.
+ * Returns a deterministic daily card seeded by date and optional userId.
  */
-export function getDailyCard(deck: TarotCard[]): {
+export function getDailyCard(
+  deck: TarotCard[],
+  date?: Date,
+  userId?: string
+): {
   card: TarotCard;
   isReversed: boolean;
 } {
-  const seed = dateSeed(new Date());
+  const seed = dateSeed(date, userId);
   const rng = mulberry32(seed);
   const index = Math.floor(rng() * deck.length);
   const isReversed = rng() < 0.35;
@@ -99,7 +103,7 @@ export function getDailyCard(deck: TarotCard[]): {
 }
 
 // ============================================
-// Lucky Attributes (Deterministic by Date)
+// Lucky Attributes (Deterministic by Date & User)
 // ============================================
 
 const LUCKY_COLORS = [
@@ -169,8 +173,8 @@ const AFFIRMATIONS = [
 /**
  * Returns a lucky number for today (1-99).
  */
-export function getLuckyNumber(date?: Date): number {
-  const seed = dateSeed(date);
+export function getLuckyNumber(date?: Date, userId?: string): number {
+  const seed = dateSeed(date, userId);
   const rng = mulberry32(seed + 42);
   return Math.floor(rng() * 99) + 1;
 }
@@ -178,8 +182,8 @@ export function getLuckyNumber(date?: Date): number {
 /**
  * Returns a lucky color for today.
  */
-export function getLuckyColor(date?: Date): string {
-  const seed = dateSeed(date);
+export function getLuckyColor(date?: Date, userId?: string): string {
+  const seed = dateSeed(date, userId);
   const rng = mulberry32(seed + 77);
   return LUCKY_COLORS[Math.floor(rng() * LUCKY_COLORS.length)];
 }
@@ -187,10 +191,97 @@ export function getLuckyColor(date?: Date): string {
 /**
  * Returns a daily affirmation.
  */
-export function getAffirmation(date?: Date): string {
-  const seed = dateSeed(date);
+export function getAffirmation(date?: Date, userId?: string): string {
+  const seed = dateSeed(date, userId);
   const rng = mulberry32(seed + 111);
   return AFFIRMATIONS[Math.floor(rng() * AFFIRMATIONS.length)];
+}
+
+// ============================================
+// Yes/No Verdict Calculator
+// ============================================
+
+export interface YesNoVerdict {
+  verdict: "YES" | "LIKELY YES" | "MODERATE YES" | "MODERATE NO" | "UNLIKELY" | "NO";
+  yesPercentage: number;
+  confidenceScore: number;
+  summaryText: string;
+}
+
+const HIGH_POSITIVE_CARDS = [
+  "major-19", // The Sun
+  "major-17", // The Star
+  "major-21", // The World
+  "major-03", // The Empress
+  "major-06", // The Lovers
+  "major-01", // The Magician
+  "major-10", // Wheel of Fortune
+  "cups-01",  // Ace of Cups
+  "wands-01", // Ace of Wands
+  "pentacles-01", // Ace of Pentacles
+  "cups-10",  // 10 of Cups
+];
+
+const HEAVY_NEGATIVE_CARDS = [
+  "major-16", // The Tower
+  "major-15", // The Devil
+  "major-13", // Death
+  "major-18", // The Moon
+  "swords-10", // 10 of Swords
+  "swords-03", // 3 of Swords
+  "swords-09", // 9 of Swords
+  "swords-08", // 8 of Swords
+];
+
+export function calculateYesNoVerdict(
+  card: TarotCard,
+  isReversed: boolean,
+  question?: string
+): YesNoVerdict {
+  let score = isReversed ? 30 : 70;
+
+  if (HIGH_POSITIVE_CARDS.includes(card.id)) {
+    score += isReversed ? 15 : 25;
+  } else if (HEAVY_NEGATIVE_CARDS.includes(card.id)) {
+    score -= isReversed ? 10 : 35;
+  } else if (card.suit === "cups" || card.suit === "pentacles" || card.suit === "wands") {
+    score += isReversed ? -10 : 10;
+  } else if (card.suit === "swords") {
+    score += isReversed ? 5 : -15;
+  }
+
+  // Dynamic variation based on question string or card id so every unique query produces dynamic percentages
+  const seedString = `${card.id}-${isReversed ? "rev" : "up"}-${question || "general"}`;
+  let hash = 0;
+  for (let i = 0; i < seedString.length; i++) {
+    hash = (hash << 5) - hash + seedString.charCodeAt(i);
+    hash |= 0;
+  }
+  const variation = (Math.abs(hash) % 15) - 7; // -7 to +7%
+  score += variation;
+
+  // Clamp percentage between 12% and 96%
+  const yesPercentage = Math.max(12, Math.min(96, score));
+
+  let verdict: YesNoVerdict["verdict"];
+  if (yesPercentage >= 80) verdict = "YES";
+  else if (yesPercentage >= 65) verdict = "LIKELY YES";
+  else if (yesPercentage >= 50) verdict = "MODERATE YES";
+  else if (yesPercentage >= 38) verdict = "MODERATE NO";
+  else if (yesPercentage >= 22) verdict = "UNLIKELY";
+  else verdict = "NO";
+
+  const confidenceScore = Math.max(0.60, Math.min(0.98, Math.round((0.55 + (Math.abs(yesPercentage - 50) / 100) * 0.85) * 100) / 100));
+
+  const direction = verdict.includes("YES") ? "affirmative" : "cautionary";
+  const summaryText = `The ${card.name} (${isReversed ? "Reversed" : "Upright"}) carries an overwhelmingly ${direction} energy for your question.`;
+
+  return {
+    verdict,
+    yesPercentage,
+    confidenceScore,
+    summaryText,
+  };
 }
 
 // ============================================

@@ -4,11 +4,13 @@ import { useState } from "react";
 import { GlassCard } from "@/components/shared/GlassCard";
 import { Settings as SettingsIcon, Bell, Palette, Globe, CreditCard, Trash2 } from "lucide-react";
 import { useUser, useClerk } from "@clerk/nextjs";
+import { useAppSettings, LANGUAGES, Language } from "@/components/providers/AppSettingsProvider";
 import Link from "next/link";
 
 export default function SettingsPage() {
   const { user } = useUser();
   const { signOut } = useClerk();
+  const { theme, setTheme, language, setLanguage } = useAppSettings();
   const [notifications, setNotifications] = useState({ email: true, push: true, inApp: true });
 
   return (
@@ -46,8 +48,26 @@ export default function SettingsPage() {
         <div className="flex items-center justify-between py-2">
           <div><p className="text-sm font-medium text-foreground">Theme</p><p className="text-xs text-muted-foreground">Choose dark or light mode</p></div>
           <div className="flex gap-2">
-            <button className="px-3 py-1.5 text-xs bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-lg">Dark</button>
-            <button className="px-3 py-1.5 text-xs bg-white/5 text-muted-foreground border border-white/10 rounded-lg hover:bg-white/10">Light</button>
+            <button
+              onClick={() => setTheme("dark")}
+              className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                theme === "dark"
+                  ? "bg-purple-500/30 text-purple-300 border border-purple-400/50 shadow-sm shadow-purple-500/20"
+                  : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
+              }`}
+            >
+              🌙 Dark
+            </button>
+            <button
+              onClick={() => setTheme("light")}
+              className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                theme === "light"
+                  ? "bg-purple-500/30 text-purple-300 border border-purple-400/50 shadow-sm shadow-purple-500/20"
+                  : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
+              }`}
+            >
+              ☀️ Light
+            </button>
           </div>
         </div>
       </GlassCard>
@@ -55,12 +75,16 @@ export default function SettingsPage() {
       {/* Language */}
       <GlassCard className="p-6">
         <h3 className="font-semibold text-foreground flex items-center gap-2 mb-4"><Globe className="w-5 h-5 text-purple-400" /> Language</h3>
-        <select className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-foreground focus:outline-none focus:border-purple-500/50 transition-all">
-          <option value="en">English</option>
-          <option value="es">Español</option>
-          <option value="fr">Français</option>
-          <option value="de">Deutsch</option>
-          <option value="pt">Português</option>
+        <select
+          value={language}
+          onChange={(e) => setLanguage(e.target.value as Language)}
+          className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-foreground focus:outline-none focus:border-purple-500/50 transition-all font-medium cursor-pointer"
+        >
+          {LANGUAGES.map((l) => (
+            <option key={l.code} value={l.code} className="bg-slate-900 text-white">
+              {l.flag} {l.name} ({l.code.toUpperCase()})
+            </option>
+          ))}
         </select>
       </GlassCard>
 

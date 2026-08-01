@@ -8,13 +8,15 @@ import { getDailyCard, getLuckyNumber, getLuckyColor, getAffirmation } from "@/l
 import { getMoonPhase } from "@/lib/utils";
 import { Sparkles, Sun, Moon, Hash, Palette, Quote } from "lucide-react";
 import { useState } from "react";
+import { useUser } from "@clerk/nextjs";
 
 export default function DailyPage() {
-  const daily = getDailyCard(tarotDeck);
+  const { user } = useUser();
+  const daily = getDailyCard(tarotDeck, undefined, user?.id);
   const moonPhase = getMoonPhase();
-  const luckyNum = getLuckyNumber();
-  const luckyColor = getLuckyColor();
-  const affirmation = getAffirmation();
+  const luckyNum = getLuckyNumber(undefined, user?.id);
+  const luckyColor = getLuckyColor(undefined, user?.id);
+  const affirmation = getAffirmation(undefined, user?.id);
   const [flipped, setFlipped] = useState(false);
 
   return (
