@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { translations, TranslationKey } from "@/lib/i18n/translations";
 
 export type Theme = "dark" | "light";
 export type Language = "en" | "es" | "fr" | "de" | "pt" | "hi";
@@ -26,6 +27,7 @@ interface AppSettingsContextType {
   toggleTheme: () => void;
   language: Language;
   setLanguage: (language: Language) => void;
+  t: (key: TranslationKey) => string;
 }
 
 const AppSettingsContext = createContext<AppSettingsContextType | undefined>(undefined);
@@ -80,6 +82,10 @@ export function AppSettingsProvider({ children }: { children: React.ReactNode })
     setLanguageState(newLang);
   };
 
+  const t = (key: TranslationKey): string => {
+    return translations[language]?.[key] || translations["en"]?.[key] || key;
+  };
+
   return (
     <AppSettingsContext.Provider
       value={{
@@ -88,6 +94,7 @@ export function AppSettingsProvider({ children }: { children: React.ReactNode })
         toggleTheme,
         language,
         setLanguage,
+        t,
       }}
     >
       {children}

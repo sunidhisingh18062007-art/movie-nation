@@ -10,21 +10,21 @@ import Link from "next/link";
 export default function SettingsPage() {
   const { user } = useUser();
   const { signOut } = useClerk();
-  const { theme, setTheme, language, setLanguage } = useAppSettings();
+  const { theme, setTheme, language, setLanguage, t } = useAppSettings();
   const [notifications, setNotifications] = useState({ email: true, push: true, inApp: true });
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold gradient-text flex items-center gap-2"><SettingsIcon className="w-7 h-7" /> Settings</h1>
+      <h1 className="text-2xl font-bold gradient-text flex items-center gap-2"><SettingsIcon className="w-7 h-7" /> {t("settings.title")}</h1>
 
       {/* Notifications */}
       <GlassCard className="p-6">
-        <h3 className="font-semibold text-foreground flex items-center gap-2 mb-4"><Bell className="w-5 h-5 text-purple-400" /> Notifications</h3>
+        <h3 className="font-semibold text-foreground flex items-center gap-2 mb-4"><Bell className="w-5 h-5 text-purple-400" /> {t("settings.notifications")}</h3>
         <div className="space-y-3">
           {[
-            { key: "email", label: "Email Notifications", desc: "Daily card, weekly digest, payment receipts" },
-            { key: "push", label: "Push Notifications", desc: "Browser push notifications" },
-            { key: "inApp", label: "In-App Notifications", desc: "Notifications within the app" },
+            { key: "email", label: t("settings.emailNotif"), desc: t("settings.emailDesc") },
+            { key: "push", label: t("settings.pushNotif"), desc: t("settings.pushDesc") },
+            { key: "inApp", label: t("settings.inAppNotif"), desc: t("settings.inAppDesc") },
           ].map(item => (
             <div key={item.key} className="flex items-center justify-between py-2">
               <div>
@@ -44,9 +44,9 @@ export default function SettingsPage() {
 
       {/* Appearance */}
       <GlassCard className="p-6">
-        <h3 className="font-semibold text-foreground flex items-center gap-2 mb-4"><Palette className="w-5 h-5 text-purple-400" /> Appearance</h3>
+        <h3 className="font-semibold text-foreground flex items-center gap-2 mb-4"><Palette className="w-5 h-5 text-purple-400" /> {t("settings.appearance")}</h3>
         <div className="flex items-center justify-between py-2">
-          <div><p className="text-sm font-medium text-foreground">Theme</p><p className="text-xs text-muted-foreground">Choose dark or light mode</p></div>
+          <div><p className="text-sm font-medium text-foreground">{t("settings.theme")}</p><p className="text-xs text-muted-foreground">{t("settings.themeDesc")}</p></div>
           <div className="flex gap-2">
             <button
               onClick={() => setTheme("dark")}
@@ -56,7 +56,7 @@ export default function SettingsPage() {
                   : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
               }`}
             >
-              🌙 Dark
+              🌙 {t("settings.dark")}
             </button>
             <button
               onClick={() => setTheme("light")}
@@ -66,7 +66,7 @@ export default function SettingsPage() {
                   : "bg-white/5 text-muted-foreground border border-white/10 hover:bg-white/10"
               }`}
             >
-              ☀️ Light
+              ☀️ {t("settings.light")}
             </button>
           </div>
         </div>
@@ -74,7 +74,7 @@ export default function SettingsPage() {
 
       {/* Language */}
       <GlassCard className="p-6">
-        <h3 className="font-semibold text-foreground flex items-center gap-2 mb-4"><Globe className="w-5 h-5 text-purple-400" /> Language</h3>
+        <h3 className="font-semibold text-foreground flex items-center gap-2 mb-4"><Globe className="w-5 h-5 text-purple-400" /> {t("settings.language")}</h3>
         <select
           value={language}
           onChange={(e) => setLanguage(e.target.value as Language)}
@@ -90,19 +90,19 @@ export default function SettingsPage() {
 
       {/* Subscription */}
       <GlassCard className="p-6">
-        <h3 className="font-semibold text-foreground flex items-center gap-2 mb-4"><CreditCard className="w-5 h-5 text-purple-400" /> Subscription</h3>
+        <h3 className="font-semibold text-foreground flex items-center gap-2 mb-4"><CreditCard className="w-5 h-5 text-purple-400" /> {t("settings.subscription")}</h3>
         <div className="flex items-center justify-between">
-          <div><p className="text-sm font-medium text-foreground">Current Plan: <span className="text-purple-300">Free</span></p><p className="text-xs text-muted-foreground">3 readings per day</p></div>
-          <Link href="/pricing" className="px-4 py-2 text-sm bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-medium hover:from-purple-500 hover:to-indigo-500 transition-all">Upgrade</Link>
+          <div><p className="text-sm font-medium text-foreground">{t("settings.currentPlan")}: <span className="text-purple-300">{t("settings.free")}</span></p><p className="text-xs text-muted-foreground">3 readings per day</p></div>
+          <Link href="/pricing" className="px-4 py-2 text-sm bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-medium hover:from-purple-500 hover:to-indigo-500 transition-all">{t("settings.upgrade")}</Link>
         </div>
       </GlassCard>
 
       {/* Danger Zone */}
       <GlassCard className="p-6 border-red-500/10">
-        <h3 className="font-semibold text-foreground flex items-center gap-2 mb-4"><Trash2 className="w-5 h-5 text-red-400" /> Danger Zone</h3>
+        <h3 className="font-semibold text-foreground flex items-center gap-2 mb-4"><Trash2 className="w-5 h-5 text-red-400" /> {t("settings.dangerZone")}</h3>
         <div className="flex items-center justify-between">
-          <div><p className="text-sm font-medium text-foreground">Delete Account</p><p className="text-xs text-muted-foreground">This action cannot be undone</p></div>
-          <button className="px-4 py-2 text-sm bg-red-500/10 text-red-400 border border-red-500/20 rounded-lg hover:bg-red-500/20 transition-colors font-medium">Delete</button>
+          <div><p className="text-sm font-medium text-foreground">{t("settings.deleteAccount")}</p><p className="text-xs text-muted-foreground">{t("settings.deleteDesc")}</p></div>
+          <button className="px-4 py-2 text-sm bg-red-500/10 text-red-400 border border-red-500/20 rounded-lg hover:bg-red-500/20 transition-colors font-medium">{t("settings.delete")}</button>
         </div>
       </GlassCard>
     </div>

@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Sparkles, ChevronDown, AlertTriangle, CheckCircle, XCircle, HelpCircle, Lightbulb, Shield, BarChart3, Heart } from "lucide-react";
 import { calculateYesNoVerdict } from "@/lib/tarot/utils";
 import type { AIInterpretation, DrawnCard } from "@/types/tarot";
+import { useAppSettings } from "@/components/providers/AppSettingsProvider";
 
 interface InterpretationViewProps {
   interpretation: AIInterpretation;
@@ -28,6 +29,7 @@ const moodColors: Record<string, string> = {
 
 export function InterpretationView({ interpretation, cards, spreadId, question }: InterpretationViewProps) {
   const [expandedCard, setExpandedCard] = useState<number | null>(null);
+  const { t } = useAppSettings();
 
   const isYesNo = spreadId === "yes-no" || (cards.length === 1 && (cards[0]?.position?.name?.toLowerCase().includes("answer") || Boolean(question)));
   const yesNoVerdict = isYesNo && cards[0] ? calculateYesNoVerdict(cards[0].card, cards[0].isReversed, question) : null;
@@ -54,11 +56,11 @@ export function InterpretationView({ interpretation, cards, spreadId, question }
                 <VerdictIcon className="w-7 h-7" />
               </div>
               <div>
-                <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Tarot Verdict</span>
+                <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">{t("readings.tarotVerdict")}</span>
                 <h2 className="text-3xl font-extrabold text-foreground flex items-center gap-3">
                   {yesNoVerdict.verdict}
                   <span className={`text-sm px-3 py-1 rounded-full border ${verdictBadgeStyle.bg}`}>
-                    {yesNoVerdict.yesPercentage}% Affirmative
+                    {yesNoVerdict.yesPercentage}% {t("readings.affirmative")}
                   </span>
                 </h2>
                 {question && <p className="text-sm text-purple-300 mt-1 italic">&ldquo;{question}&rdquo;</p>}
@@ -67,7 +69,7 @@ export function InterpretationView({ interpretation, cards, spreadId, question }
 
             <div className="w-full md:w-48 bg-white/5 p-4 rounded-xl border border-white/10">
               <div className="flex justify-between items-center text-xs mb-2">
-                <span className="text-muted-foreground">Probability</span>
+                <span className="text-muted-foreground">{t("readings.probability")}</span>
                 <span className="font-bold text-foreground">{yesNoVerdict.yesPercentage}%</span>
               </div>
               <div className="w-full h-3 bg-black/40 rounded-full overflow-hidden p-0.5 border border-white/10">
@@ -87,7 +89,7 @@ export function InterpretationView({ interpretation, cards, spreadId, question }
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass-card p-6 md:p-8">
         <div className="flex items-center gap-2 mb-4">
           <Sparkles className="w-5 h-5 text-amber-400" />
-          <h3 className="text-lg font-semibold text-foreground">Reading Summary</h3>
+          <h3 className="text-lg font-semibold text-foreground">{t("readings.summary")}</h3>
           {interpretation.moodAnalysis && (
             <span className={`ml-auto px-3 py-1 text-xs font-medium rounded-full border ${moodColors[interpretation.moodAnalysis] || moodColors.reflective}`}>
               {interpretation.moodAnalysis}
@@ -100,7 +102,7 @@ export function InterpretationView({ interpretation, cards, spreadId, question }
         {interpretation.confidenceScore && (
           <div className="mt-4 flex items-center gap-3">
             <BarChart3 className="w-4 h-4 text-purple-400" />
-            <span className="text-xs text-muted-foreground">Confidence Alignment</span>
+            <span className="text-xs text-muted-foreground">{t("readings.confidence")}</span>
             <div className="flex-1 h-2 bg-white/5 rounded-full overflow-hidden">
               <motion.div
                 initial={{ width: 0 }}
@@ -119,7 +121,7 @@ export function InterpretationView({ interpretation, cards, spreadId, question }
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
           <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
             <Heart className="w-5 h-5 text-purple-400" />
-            Card-by-Card Analysis
+            {t("readings.cardAnalysis")}
           </h3>
           <div className="space-y-2">
             {interpretation.detailedAnalysis.map((analysis, i) => (
@@ -134,7 +136,7 @@ export function InterpretationView({ interpretation, cards, spreadId, question }
                     </span>
                     <div>
                       <span className="text-sm font-medium text-foreground">{analysis.cardName}</span>
-                      {analysis.isReversed && <span className="ml-2 text-[10px] text-amber-400 font-medium">REVERSED</span>}
+                      {analysis.isReversed && <span className="ml-2 text-[10px] text-amber-400 font-medium">{t("daily.reversed").toUpperCase()}</span>}
                       <p className="text-xs text-muted-foreground">{analysis.position}</p>
                     </div>
                   </div>
@@ -165,7 +167,7 @@ export function InterpretationView({ interpretation, cards, spreadId, question }
         {interpretation.actionSteps?.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="glass-card p-5">
             <h4 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
-              <CheckCircle className="w-4 h-4 text-green-400" /> Action Steps
+              <CheckCircle className="w-4 h-4 text-green-400" /> {t("readings.actionSteps")}
             </h4>
             <ul className="space-y-2">
               {interpretation.actionSteps.map((step, i) => (
@@ -182,7 +184,7 @@ export function InterpretationView({ interpretation, cards, spreadId, question }
         {interpretation.positiveInsights?.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="glass-card p-5">
             <h4 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
-              <Lightbulb className="w-4 h-4 text-amber-400" /> Positive Insights
+              <Lightbulb className="w-4 h-4 text-amber-400" /> {t("readings.positiveInsights")}
             </h4>
             <ul className="space-y-2">
               {interpretation.positiveInsights.map((insight, i) => (
@@ -199,7 +201,7 @@ export function InterpretationView({ interpretation, cards, spreadId, question }
         {interpretation.warnings?.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="glass-card p-5 border-amber-500/10">
             <h4 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
-              <AlertTriangle className="w-4 h-4 text-amber-400" /> Cautions
+              <AlertTriangle className="w-4 h-4 text-amber-400" /> {t("readings.cautions")}
             </h4>
             <ul className="space-y-2">
               {interpretation.warnings.map((w, i) => (
@@ -216,7 +218,7 @@ export function InterpretationView({ interpretation, cards, spreadId, question }
         {interpretation.spiritualAdvice && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="glass-card p-5">
             <h4 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
-              <Shield className="w-4 h-4 text-purple-400" /> Spiritual Guidance
+              <Shield className="w-4 h-4 text-purple-400" /> {t("readings.spiritualGuidance")}
             </h4>
             <p className="text-sm text-muted-foreground italic leading-relaxed">{interpretation.spiritualAdvice}</p>
           </motion.div>

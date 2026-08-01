@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { GlassCard } from "@/components/shared/GlassCard";
 import { Compass, Heart, Sparkles, Shield, Flame, Droplets, Wind, Mountain } from "lucide-react";
+import { useAppSettings } from "@/components/providers/AppSettingsProvider";
 
 interface SignInfo {
   name: string;
@@ -84,6 +85,7 @@ function calculateCompatibility(s1: SignInfo, s2: SignInfo) {
 export default function CompatibilityPage() {
   const [selectedSign1, setSelectedSign1] = useState<SignInfo | null>(null);
   const [selectedSign2, setSelectedSign2] = useState<SignInfo | null>(null);
+  const { t } = useAppSettings();
 
   const result = selectedSign1 && selectedSign2 ? calculateCompatibility(selectedSign1, selectedSign2) : null;
 
@@ -91,16 +93,16 @@ export default function CompatibilityPage() {
     <div className="max-w-4xl mx-auto space-y-8">
       <div className="text-center">
         <h1 className="text-2xl md:text-3xl font-bold gradient-text flex items-center justify-center gap-2">
-          <Compass className="w-8 h-8" /> Cosmic & Tarot Compatibility
+          <Compass className="w-8 h-8" /> {t("compat.title")}
         </h1>
-        <p className="text-sm text-muted-foreground mt-1">Discover your elemental alignment and love archetype</p>
+        <p className="text-sm text-muted-foreground mt-1">{t("compat.subtitle")}</p>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
         {/* Sign 1 Selector */}
         <GlassCard className="p-5">
           <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-            <Heart className="w-4 h-4 text-purple-400" /> Your Sign
+            <Heart className="w-4 h-4 text-purple-400" /> {t("compat.yourSign")}
           </h3>
           <div className="grid grid-cols-3 gap-2">
             {SIGNS.map((s) => (
@@ -123,7 +125,7 @@ export default function CompatibilityPage() {
         {/* Sign 2 Selector */}
         <GlassCard className="p-5">
           <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-            <Heart className="w-4 h-4 text-pink-400" /> Partner / Friend Sign
+            <Heart className="w-4 h-4 text-pink-400" /> {t("compat.partnerSign")}
           </h3>
           <div className="grid grid-cols-3 gap-2">
             {SIGNS.map((s) => (
@@ -161,7 +163,7 @@ export default function CompatibilityPage() {
 
             <div className="mt-6 max-w-md mx-auto">
               <div className="flex justify-between items-center text-xs mb-2">
-                <span className="text-muted-foreground">Cosmic Compatibility</span>
+                <span className="text-muted-foreground">{t("compat.score")}</span>
                 <span className="font-bold text-purple-300">{result.score}%</span>
               </div>
               <div className="w-full h-3 bg-white/5 rounded-full overflow-hidden p-0.5 border border-white/10">
@@ -187,7 +189,7 @@ export default function CompatibilityPage() {
           <div className="grid md:grid-cols-2 gap-4">
             <GlassCard className="p-5">
               <h4 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-2">
-                <Sparkles className="w-4 h-4 text-amber-400" /> Tarot Love Archetype
+                <Sparkles className="w-4 h-4 text-amber-400" /> {t("compat.archetype")}
               </h4>
               <p className="text-base font-bold text-purple-300 mb-1">{result.loveArchetype.card}</p>
               <p className="text-xs text-muted-foreground leading-relaxed">{result.loveArchetype.description}</p>
@@ -195,7 +197,7 @@ export default function CompatibilityPage() {
 
             <GlassCard className="p-5">
               <h4 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-2">
-                <Shield className="w-4 h-4 text-indigo-400" /> Celestial Relationship Advice
+                <Shield className="w-4 h-4 text-indigo-400" /> {t("compat.advice")}
               </h4>
               <p className="text-xs text-muted-foreground leading-relaxed italic">{result.advice}</p>
             </GlassCard>

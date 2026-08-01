@@ -13,19 +13,19 @@ import { useUser, useClerk } from "@clerk/nextjs";
 import { useAppSettings, LANGUAGES, Language } from "@/components/providers/AppSettingsProvider";
 
 const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/features", label: "Features" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/deck", label: "Tarot Deck" },
-  { href: "/blog", label: "Blog" },
-  { href: "/about", label: "About" },
+  { href: "/", key: "nav.home", label: "Home" },
+  { href: "/features", key: "nav.features", label: "Features" },
+  { href: "/pricing", key: "nav.pricing", label: "Pricing" },
+  { href: "/deck", key: "nav.deck", label: "Tarot Deck" },
+  { href: "/blog", key: "nav.blog", label: "Blog" },
+  { href: "/about", key: "nav.about", label: "About" },
 ];
 
 const userMenuItems = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/readings", label: "Readings", icon: BookOpen },
-  { href: "/favorites", label: "Favorites", icon: Heart },
-  { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/dashboard", key: "nav.dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/readings", key: "nav.readings", label: "Readings", icon: BookOpen },
+  { href: "/favorites", key: "nav.favorites", label: "Favorites", icon: Heart },
+  { href: "/settings", key: "nav.settings", label: "Settings", icon: Settings },
 ];
 
 export function Header() {
@@ -35,7 +35,7 @@ export function Header() {
   const pathname = usePathname();
   const { user } = useUser();
   const { signOut } = useClerk();
-  const { theme, toggleTheme, language, setLanguage } = useAppSettings();
+  const { theme, toggleTheme, language, setLanguage, t } = useAppSettings();
 
   const currentLang = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
 
@@ -65,11 +65,11 @@ export function Header() {
                 href={link.href}
                 className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                   pathname === link.href
-                    ? "text-purple-300 bg-purple-500/10"
+                    ? "text-purple-300 bg-purple-500/10 font-semibold"
                     : "text-muted-foreground hover:text-foreground hover:bg-white/5"
                 }`}
               >
-                {link.label}
+                {t(link.key)}
               </Link>
             ))}
           </nav>
@@ -154,13 +154,13 @@ export function Header() {
                   href="/sign-in"
                   className="hidden sm:inline-flex px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  Sign In
+                  {t("nav.signIn")}
                 </Link>
                 <Link
                   href="/sign-up"
                   className="px-4 py-2 text-sm font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-lg transition-all duration-200 shadow-lg shadow-purple-500/20"
                 >
-                  Get Started
+                  {t("nav.getStarted")}
                 </Link>
               </>
             )}
@@ -171,7 +171,7 @@ export function Header() {
                   href="/daily"
                   className="hidden sm:inline-flex px-3 py-2 text-sm font-medium text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 rounded-lg transition-all"
                 >
-                  ✨ Daily Card
+                  ✨ {t("nav.daily")}
                 </Link>
                 {/* User menu */}
                 <div className="relative">
@@ -223,7 +223,7 @@ export function Header() {
                                 className="flex items-center gap-3 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-white/5 rounded-lg transition-colors"
                               >
                                 <item.icon className="w-4 h-4" />
-                                {item.label}
+                                {t(item.key)}
                               </Link>
                             ))}
                           </div>
@@ -233,7 +233,7 @@ export function Header() {
                               className="flex items-center gap-3 w-full px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
                             >
                               <LogOut className="w-4 h-4" />
-                              Sign Out
+                              {t("nav.signOut")}
                             </button>
                           </div>
                         </motion.div>
